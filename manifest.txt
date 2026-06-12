@@ -1,0 +1,96 @@
+Rockbox extras archive manifest
+Generated: Fri Jun 12 13:37:16 EDT 2026
+================================
+
+THEME: OP_1
+  URL: https://themes.rockbox.org/download.php?themeid=3693
+  FILE: /Users/sking/SPOON_GIT/Y1/themes/OP_1.zip
+
+THEME: SNAZx90
+  URL: https://themes.rockbox.org/download.php?themeid=3880
+  FILE: /Users/sking/SPOON_GIT/Y1/themes/SNAZx90.zip
+
+THEME: Obsede'
+  URL: https://themes.rockbox.org/download.php?themeid=3902
+  FILE: /Users/sking/SPOON_GIT/Y1/themes/Obsede'.zip
+
+THEME: SNAZZY v3.03
+  URL: https://themes.rockbox.org/download.php?themeid=3627
+  FILE: /Users/sking/SPOON_GIT/Y1/themes/SNAZZY v3.03.zip
+
+THEME: OneBitMono
+  URL: https://themes.rockbox.org/download.php?themeid=3633
+  FILE: /Users/sking/SPOON_GIT/Y1/themes/OneBitMono.zip
+
+THEME: Wii_menu
+  URL: https://themes.rockbox.org/download.php?themeid=3930
+  FILE: /Users/sking/SPOON_GIT/Y1/themes/Wii_menu.zip
+
+THEME: Pixel_Computer
+  URL: https://themes.rockbox.org/download.php?themeid=3911
+  FILE: /Users/sking/SPOON_GIT/Y1/themes/Pixel_Computer.zip
+
+THEME: Snappy
+  URL: https://themes.rockbox.org/download.php?themeid=3936
+  FILE: /Users/sking/SPOON_GIT/Y1/themes/Snappy.zip
+
+THEME: SNARTYNEON
+  URL: https://themes.rockbox.org/download.php?themeid=3987
+  FILE: /Users/sking/SPOON_GIT/Y1/themes/SNARTYNEON.zip
+
+THEME: SNARTYGREY
+  URL: https://themes.rockbox.org/download.php?themeid=3998
+  FILE: /Users/sking/SPOON_GIT/Y1/themes/SNARTYGREY.zip
+
+THEME: BACKBONE
+  URL: https://themes.rockbox.org/download.php?themeid=3950
+  FILE: /Users/sking/SPOON_GIT/Y1/themes/BACKBONE.zip
+
+THEME: CrazyBitMono
+  URL: https://themes.rockbox.org/download.php?themeid=3951
+  FILE: /Users/sking/SPOON_GIT/Y1/themes/CrazyBitMono.zip
+
+THEME: v1.0
+  URL: https://themes.rockbox.org/download.php?themeid=4030
+  FILE: /Users/sking/SPOON_GIT/Y1/themes/v1.0.zip
+
+THEME: SNAZZPKT
+  URL: https://themes.rockbox.org/download.php?themeid=4037
+  FILE: /Users/sking/SPOON_GIT/Y1/themes/SNAZZPKT.zip
+
+THEME: minimal_RTCsync
+  URL: https://themes.rockbox.org/download.php?themeid=4040
+  FILE: /Users/sking/SPOON_GIT/Y1/themes/minimal_RTCsync.zip
+
+THEME: Jive_mono
+  URL: https://themes.rockbox.org/download.php?themeid=4043
+  FILE: /Users/sking/SPOON_GIT/Y1/themes/Jive_mono.zip
+
+THEME: Horizon-v1.5a
+  URL: https://themes.rockbox.org/download.php?themeid=4060
+  FILE: /Users/sking/SPOON_GIT/Y1/themes/Horizon-v1.5a.zip
+
+THEME: RatPod
+  URL: https://themes.rockbox.org/download.php?themeid=4059
+  FILE: /Users/sking/SPOON_GIT/Y1/themes/RatPod.zip
+
+THEME: OneBitMono2
+  URL: https://themes.rockbox.org/download.php?themeid=3819
+  FILE: /Users/sking/SPOON_GIT/Y1/themes/OneBitMono2.zip
+
+THEME: One_Bit_VFD
+  URL: https://themes.rockbox.org/download.php?themeid=3817
+  FILE: /Users/sking/SPOON_GIT/Y1/themes/One_Bit_VFD.zip
+
+ICONSET: Iconsets-full-20070429
+  URL: https://www.rockbox.org/realwiki/pub/Main/IconSets/Iconsets-full-20070429.zip
+  FILE: /Users/sking/SPOON_GIT/Y1/icons/Iconsets-full-20070429.zip
+
+DOOM WAD: aaliens.zip
+  URL: https://www.gamers.org/pub/idgames/levels/doom2/Ports/megawads/aaliens.zip
+  FILE: /Users/sking/SPOON_GIT/Y1/doom/aaliens.zip
+
+DOOM WAD: cosmogenesis.zip
+  URL: https://youfailit.net/pub/idgames/levels/doom2/Ports/a-c/cosmogenesis.zip
+  FILE: /Users/sking/SPOON_GIT/Y1/doom/cosmogenesis.zip
+

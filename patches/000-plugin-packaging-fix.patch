@@ -1,0 +1,30 @@
+--- a/android/buildapk.sh
++++ b/android/buildapk.sh
+@@ -45,6 +45,13 @@ fi
+ echo "Extracting rockbox.zip..."
+ unzip -o "$ZIPFILE" -d "$ASSET_DIR/assets/"
+
++# Ensure plugin rocks are included
++if [ -d "$ASSET_DIR/assets/.rockbox/rocks" ]; then
++    echo "Found $(find "$ASSET_DIR/assets/.rockbox/rocks" -name '*.rock' | wc -l) plugin rocks"
++else
++    echo "WARNING: No rocks directory found — plugins may not be included"
++fi
++
+ # Copy to sdcard location for first-run extraction
+ mkdir -p "$ASSET_DIR/assets/sdcard"
+ cp -r "$ASSET_DIR/assets/.rockbox" "$ASSET_DIR/assets/sdcard/"
+@@ -52,6 +59,12 @@ cp -r "$ASSET_DIR/assets/.rockbox" "$ASSET_DIR/assets/sdcard/"
+ # Also copy individual .rock files to libs for direct loading
+ mkdir -p "$ASSET_DIR/libs/armeabi-v7a"
+ find "$ASSET_DIR/assets/.rockbox/rocks" -name "*.rock" -exec cp {} "$ASSET_DIR/libs/armeabi-v7a/" \;
++
++# Create extraction script for first-run
++cat > "$ASSET_DIR/assets/extract_plugins.sh" << 'EXTRACT_EOF'
++#!/system/bin/sh
++mkdir -p /sdcard/.rockbox/rocks
++cp /data/data/org.rockbox/app_libs/*.rock /sdcard/.rockbox/rocks/ 2>/dev/null || true
++EXTRACT_EOF
+
+ # Build APK
+ cd "$ANDROID_DIR"

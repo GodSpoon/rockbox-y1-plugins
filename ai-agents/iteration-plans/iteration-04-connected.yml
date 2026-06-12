@@ -1,0 +1,70 @@
+iteration: 4
+name: "Connected Features"
+duration: "4 weeks"
+goal: "Podcast client, internet radio, and web management server"
+
+tasks:
+  - id: CONN-001
+    title: "OTA Podcast client - WiFi control"
+    agent: builder
+    source: plugins/podcast/podcast.c
+    test: tests/integration/test-ota-download.py
+    depends_on: [PLUG-001]
+
+  - id: CONN-002
+    title: "OTA Podcast client - RSS parser"
+    agent: builder
+    source: plugins/podcast/podcast.c
+    test: tests/integration/test-ota-download.py
+    depends_on: [CONN-001]
+
+  - id: CONN-003
+    title: "OTA Podcast client - HTTP download"
+    agent: builder
+    source: plugins/podcast/podcast.c
+    test: tests/integration/test-ota-download.py
+    depends_on: [CONN-002]
+
+  - id: CONN-004
+    title: "Internet radio - ICY metadata parser"
+    agent: builder
+    source: plugins/internetradio/icy-parser.c
+    test: tests/integration/test-radio-stream.py
+    depends_on: [PLUG-001]
+
+  - id: CONN-005
+    title: "Internet radio - SHOUTcast/Icecast stream player"
+    agent: builder
+    source: plugins/internetradio/internetradio.c
+    test: tests/integration/test-radio-stream.py
+    depends_on: [CONN-004]
+
+  - id: CONN-006
+    title: "Web management server - NanoHTTPD integration"
+    agent: builder
+    source: src/webui/Y1WebServer.java
+    test: tests/integration/test-web-server.py
+    depends_on: [PLUG-001]
+
+  - id: CONN-007
+    title: "Web management server - REST API endpoints"
+    agent: builder
+    source: src/webui/Y1WebServer.java
+    test: tests/integration/test-web-server.py
+    depends_on: [CONN-006]
+
+  - id: CONN-008
+    title: "Web management server - file upload handler"
+    agent: builder
+    source: src/webui/Y1WebServer.java
+    test: tests/integration/test-web-server.py
+    depends_on: [CONN-007]
+
+pipeline:
+  - step: build_all
+  - step: test_in_simulator
+  - step: flash_to_device
+  - step: test_podcast_download
+  - step: test_radio_stream
+  - step: test_web_server
+  - step: human_review

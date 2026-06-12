@@ -1,0 +1,35 @@
+iteration: 1
+name: "Quick Wins"
+duration: "1 week"
+goal: "Immediate quality-of-life improvements"
+
+tasks:
+  - id: BT-001
+    title: "Enable SBC XQ Bluetooth"
+    agent: builder
+    script: patches/002-sbc-xq-bluetooth.patch
+    test: tests/bluetooth/test_sbc_xq.sh
+    auto_merge: true  # Safe, no code changes
+
+  - id: PLUG-001
+    title: "Fix plugin packaging"
+    agent: builder
+    patch: patches/000-plugin-packaging-fix.patch
+    test: tests/integration/test-plugin-loading.py
+    depends_on: []
+
+  - id: WHEEL-001
+    title: "Tune wheel sensitivity"
+    agent: builder
+    patch: patches/001-wheel-sensitivity.patch
+    test: tests/integration/test-wheel-input.py
+    depends_on: []
+
+pipeline:
+  - step: apply_patches
+    parallel: true
+  - step: build
+  - step: flash_to_test_device
+  - step: run_tests
+  - step: human_review  # You approve
+  - step: merge_to_main

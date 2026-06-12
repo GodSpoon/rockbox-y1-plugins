@@ -1,0 +1,22 @@
+build_matrix:
+  targets:
+    - name: sdlapp
+      description: SDL application (Linux simulator)
+      configure_args: --target=sdlapp --lcdwidth=480 --lcdheight=360
+      artifacts:
+        - rockbox.zip
+        - apps/plugins/**/*.rock
+
+    - name: simulator
+      description: Rockbox UI simulator
+      configure_args: --target=ipodvideo --lcdwidth=480 --lcdheight=360
+      artifacts:
+        - rockbox.zip
+
+  platforms:
+    - ubuntu-latest
+    - self-hosted
+
+  container:
+    image: ghcr.io/youruser/rockbox-y1-build:latest
+    registry: ghcr.io

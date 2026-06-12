@@ -1,0 +1,34 @@
+--- a/apps/plugins/SOURCES
++++ b/apps/plugins/SOURCES
+@@ -1,3 +1,6 @@
+ # === Y1 Custom Plugins ===
+ mpv-launcher
+ podcast-client
++
++# === Bluetooth Runtime Enhancements ===
++# SBC XQ is applied at runtime via scripts/bluetooth/sbc_xq_enable.sh
+--- /dev/null
++++ b/docs/BLUETOOTH_RUNTIME.md
+@@ -0,0 +1,20 @@
++# Bluetooth Runtime Enhancements
++
++The `scripts/bluetooth/` directory contains Android shell scripts that tune the
++Y1 Bluetooth stack at runtime. These are not source patches — they modify
++system properties and configuration files on the device.
++
++## Scripts
++
++- `sbc_xq_enable.sh` — enable SBC Dual Channel (SBC XQ) high-quality audio
++- `sbc_xq_disable.sh` — revert to stock SBC settings
++- `avrcp_setup.sh` — configure AVRCP media controls and codec priority
++
++## Usage
++
++Run as root on the device:
++
++```bash
++adb shell su -c "sh /sdcard/bluetooth/sbc_xq_enable.sh"
++adb reboot
++```
++
++Verify after reboot with `adb shell dumpsys bluetooth_manager | grep -i sbc`.

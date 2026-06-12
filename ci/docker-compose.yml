@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  dev:
+    build:
+      context: ..
+      dockerfile: Dockerfile.dev
+    container_name: y1-rockbox-dev
+    volumes:
+      - ..:/workspace
+    working_dir: /workspace
+    command: /bin/bash
+    stdin_open: true
+    tty: true

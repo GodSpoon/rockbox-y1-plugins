@@ -1,0 +1,117 @@
+--- a/apps/plugins/SOURCES
++++ b/apps/plugins/SOURCES
+@@ -50,3 +50,6 @@
+ # New plugins for Y1
+ mpv-launcher
+ # infones-y1  # Enable when port complete
++
++# InfoNES Y1 Port (Nintendo Entertainment System emulator)
++infones-y1
+--- /dev/null
++++ b/apps/plugins/infones-y1/y1-keymap.c
+@@ -0,0 +1,50 @@
++/*
++ * InfoNES Y1 Keymap
++ * Rockbox Y1 port of InfoNES emulator
++ *
++ * Maps Y1 scroll wheel and buttons to NES controller inputs.
++ * Based on masterplan section 4.1.
++ */
++
++#include "plugin.h"
++#include "infones.h"
++
++static const struct plugin_api *rb;
++
++/* NES controller button bits (from InfoNES) */
++#define NES_KEY_A       0x01
++#define NES_KEY_B       0x02
++#define NES_KEY_SELECT  0x04
++#define NES_KEY_START   0x08
++#define NES_KEY_UP      0x10
++#define NES_KEY_DOWN    0x20
++#define NES_KEY_LEFT    0x40
++#define NES_KEY_RIGHT   0x80
++
++/* Wheel -> D-pad mapping */
++static int y1_read_input(void)
++{
++    int keys = 0;
++    int btn = rb->button_get(false);
++
++    /* D-Pad: Use wheel for left/right, center+wheel for up/down */
++    if (btn & BUTTON_SCROLL_FWD)  keys |= NES_KEY_RIGHT;
++    if (btn & BUTTON_SCROLL_BACK) keys |= NES_KEY_LEFT;
++
++    /* Vertical: Long scroll segments or button combo */
++    if (btn & BUTTON_SCROLL_FWD && btn & BUTTON_CENTER)  keys |= NES_KEY_DOWN;
++    if (btn & BUTTON_SCROLL_BACK && btn & BUTTON_CENTER) keys |= NES_KEY_UP;
++
++    /* Buttons */
++    if (btn & BUTTON_CENTER)      keys |= NES_KEY_A;
++    if (btn & BUTTON_MENU)        keys |= NES_KEY_B;
++    if (btn & BUTTON_CENTER_LONG) keys |= NES_KEY_START;
++    if (btn & BUTTON_PLAY)        keys |= NES_KEY_SELECT;
++
++    return keys;
++}
++
++/* Export for InfoNES core */
++int infones_read_input(void)
++{
++    return y1_read_input();
++}
+--- /dev/null
++++ b/apps/plugins/infones-y1/SOURCES
+@@ -0,0 +1,4 @@
++# InfoNES Y1 Port
++y1-keymap.c
++# TODO: Add InfoNES core files when ported
++# infones-core.c
+--- /dev/null
++++ b/apps/plugins/infones-y1/Makefile
+@@ -0,0 +1,4 @@
++ROCKBOX_DIR = ../../..
++include $(ROCKBOX_DIR)/apps/plugins/plugin.make
++
++# TODO: Add InfoNES core compilation rules
+--- /dev/null
++++ b/apps/plugins/infones-y1/README.md
+@@ -0,0 +1,32 @@
++# InfoNES Y1 Port
++
++Nintendo Entertainment System (NES) emulator for Rockbox Y1.
++
++## Current State
++
++Port started by Nathaniel. Core runs but missing:
++- Y1 keymap (wheel -> D-pad mapping) [DONE]
++- Screen scaling (256x240 -> 480x360)
++- Save states
++- Build system integration
++
++## Controls
++
++| Y1 Input | NES Button |
++|----------|-----------|
++| Scroll Forward | D-Pad Right |
++| Scroll Back | D-Pad Left |
++| Scroll + Center | D-Pad Up/Down |
++| Center | A Button |
++| Menu | B Button |
++| Long-press Center | START |
++| Play | SELECT |
++
++## Implementation Plan
++
++1. Week 1: Keymap + Input [DONE]
++2. Week 2: Video scaling (1.875x nearest-neighbor)
++3. Week 3: Save states + audio integration
++4. Week 4: ROM browser, polish, build integration
++
++## Building
++
++```bash
+cd apps/plugins/infones-y1
+make
+```

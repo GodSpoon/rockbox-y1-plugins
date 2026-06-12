@@ -1,0 +1,19 @@
+iterations:
+  - iteration-01-quick-wins.yml      # Week 1: SBC XQ, plugins, wheel
+  - iteration-02-video.yml           # Week 2-3: Hybrid video player
+  - iteration-03-emulators.yml       # Week 3-5: InfoNES, SDL ports
+  - iteration-04-games.yml           # Week 5-6: Vortex, Music Quiz
+  - iteration-05-haptics.yml         # Week 6-7: Haptic overhaul
+  - iteration-06-ota.yml             # Week 7-9: Podcast client, downloads
+  - iteration-07-streaming.yml       # Week 9-10: Internet radio, web server
+  - iteration-08-bt-avrcp.yml        # Week 10-11: Full BT integration
+  - iteration-09-themes.yml          # Week 11-12: UI overhaul
+  - iteration-10-polish.yml          # Ongoing: Bug fixes, docs, release
+
+triggers:
+  # Auto-trigger next iteration when current is green
+  auto_advance: true
+  # Pause for human review between iterations
+  human_gate: true
+  # Rollback on test failure
+  rollback_on_fail: true

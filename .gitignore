@@ -1,0 +1,68 @@
+# Downloaded extras (manifest.txt documents sources; keep large binaries out of git)
+/doom/
+/icons/
+/themes/
+
+# Build artifacts
+firmware_output/*
+!firmware_output/.gitkeep
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Vendor submodules are tracked by git; ignore only accidental build artifacts inside them
+vendor/**/build
+vendor/**/build-*
+vendor/**/*.rock
+
+# Compiled plugin binaries
+*.rock
+
+# Object files and build directories
+*.o
+*.a
+*.so
+*.elf
+build/
+build-*/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+*.egg
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Test artifacts
+tests/results/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Docker
+*.dockerignore
+docker-compose.override.yml
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Rockbox specific
+rockbox.zip
+*.apk

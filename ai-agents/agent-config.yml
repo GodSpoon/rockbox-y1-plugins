@@ -1,0 +1,67 @@
+agents:
+  builder:
+    name: "Builder"
+    description: "Generates Rockbox Y1 plugin source code, patches, and build scripts."
+    prompt_file: "ai-agents/prompts/generate-plugin.md"
+    model_hint: "claude-opus-4"
+    capabilities:
+      - write_c_code
+      - write_makefiles
+      - create_patches
+      - generate_build_scripts
+
+  tester:
+    name: "Tester"
+    description: "Verifies plugin builds, flashes to device, and runs QA tests."
+    prompt_file: "ai-agents/prompts/test-plugin.md"
+    model_hint: "claude-sonnet-4"
+    capabilities:
+      - build_firmware
+      - flash_device
+      - run_tests
+      - collect_logs
+      - report_results
+
+  fixer:
+    name: "Fixer"
+    description: "Diagnoses and fixes build errors, runtime crashes, and test failures."
+    prompt_file: "ai-agents/prompts/debug-build.md"
+    model_hint: "claude-sonnet-4"
+    capabilities:
+      - analyze_logs
+      - debug_crashes
+      - fix_build_errors
+      - patch_runtime_bugs
+
+  optimizer:
+    name: "Optimizer"
+    description: "Tunes plugin performance for CPU, memory, battery, and display."
+    prompt_file: "ai-agents/prompts/optimize-performance.md"
+    model_hint: "claude-sonnet-4"
+    capabilities:
+      - profile_code
+      - optimize_hot_paths
+      - reduce_memory_usage
+      - improve_battery_life
+
+orchestrator:
+  # Human review gate between iterations
+  human_gate: true
+  # Auto-advance to next iteration when all tasks pass
+  auto_advance: false
+  # Rollback on test failure
+  rollback_on_fail: true
+  # PR creation settings
+  pr_settings:
+    auto_create: true
+    require_approval: true
+    draft_on_failure: true
+
+# Shared context passed to all agents
+shared_context:
+  target_device: "Innioasis Y1"
+  lcd_resolution: "480x360"
+  rockbox_target: "sdlapp"
+  build_dir: "vendor/rockbox-y1"
+  firmware_output: "firmware_output/"
+  device_rocks_path: "/sdcard/.rockbox/rocks"

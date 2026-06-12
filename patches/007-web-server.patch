@@ -1,0 +1,10 @@
+--- a/apps/plugins/SOURCES
++++ b/apps/plugins/SOURCES
+@@ -1,4 +1,5 @@
+ # === Y1 Custom Plugins ===
+ mpv-launcher
+ podcast-client
++internetradio
+
+ # === Official Rockbox Plugins ===
+ # (existing content below...)

@@ -1,0 +1,34 @@
+iteration: 2
+name: "Hybrid Video Player"
+duration: "2 weeks"
+goal: "Hardware-accelerated video playback via MPV + enhanced MPEGPlayer"
+
+tasks:
+  - id: VID-001
+    title: "MPV intent launcher plugin"
+    agent: builder
+    source: plugins/mpv-launcher/mpv-launcher.c
+    test: tests/integration/test-video-playback.py
+    depends_on: [PLUG-001]
+
+  - id: VID-002
+    title: "SRT subtitle support for MPEGPlayer"
+    agent: builder
+    patch: patches/004-mpegplayer-subtitles.patch
+    test: tests/integration/test-video-playback.py
+    depends_on: [PLUG-001]
+
+  - id: VID-003
+    title: "Resume/bookmark for video"
+    agent: builder
+    patch: patches/004-mpegplayer-subtitles.patch  # Part of same patch
+    test: tests/integration/test-video-resume.py
+    depends_on: [VID-002]
+
+pipeline:
+  - step: build_all
+  - step: test_in_simulator
+  - step: flash_to_device
+  - step: test_video_formats  # MP4, MKV, MPG, AVI
+  - step: test_subtitles
+  - step: human_review

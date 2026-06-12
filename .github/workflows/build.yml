@@ -1,0 +1,104 @@
+name: Rockbox Y1 Plugin Build
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential git wget curl unzip \
+            libsdl1.2-dev libsdl-image1.2-dev libsdl-mixer1.2-dev \
+            libfreetype6-dev libxml2-dev zlib1g-dev \
+            bc bzip2 libtool automake autoconf \
+            texinfo libgmp-dev libmpfr-dev libmpc-dev \
+            flex bison \
+            python3 python3-pip python3-venv \
+            clang llvm cmake ninja-build
+
+      - name: Apply patches
+        run: make patch
+
+      - name: Build Rockbox + plugins
+        run: make build
+
+      - name: Build APK
+        run: cd vendor/rockbox-y1 && make apk
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: |
+            firmware_output/rockbox.zip
+            firmware_output/*.apk
+            vendor/rockbox-y1/apps/plugins/**/*.rock
+
+  test-simulator:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: firmware
+
+      - name: Run simulator tests
+        run: |
+          sudo apt-get install -y libsdl1.2debian
+          cd tests
+          pytest integration/test-plugin-loading.py -v
+          pytest integration/test-video-playback.py -v
+
+  test-device:
+    needs: build
+    runs-on: [self-hosted, y1-device]  # Custom runner with physical Y1
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: firmware
+
+      - name: Flash to device
+        run: |
+          adb wait-for-device
+          scripts/flash/flash-adb.sh firmware_output/rockbox.zip
+
+      - name: Run device tests
+        run: |
+          pytest tests/integration/test-plugin-loading.py -v --device
+          pytest tests/integration/test-wheel-input.py -v --device
+          pytest tests/integration/test-bt-audio.py -v --device
+
+      - name: Collect logs
+        if: always()
+        run: |
+          adb logcat -d > /tmp/y1-logcat.txt
+          adb shell dmesg > /tmp/y1-dmesg.txt
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            /tmp/y1-logcat.txt
+            /tmp/y1-dmesg.txt
+            tests/results/

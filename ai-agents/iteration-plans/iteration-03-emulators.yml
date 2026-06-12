@@ -1,0 +1,76 @@
+iteration: 3
+name: "Emulators & Games"
+duration: "3 weeks"
+goal: "Complete InfoNES port and enable SDL game ports"
+
+tasks:
+  - id: EMU-001
+    title: "InfoNES Y1 keymap (wheel to D-pad)"
+    agent: builder
+    source: patches/005-infones-y1-port.patch
+    test: tests/integration/test-emulator-run.py
+    depends_on: [PLUG-001]
+
+  - id: EMU-002
+    title: "InfoNES screen scaling (256x240 to 480x360)"
+    agent: builder
+    source: patches/005-infones-y1-port.patch
+    test: tests/integration/test-emulator-run.py
+    depends_on: [EMU-001]
+
+  - id: EMU-003
+    title: "InfoNES save states"
+    agent: builder
+    source: patches/005-infones-y1-port.patch
+    test: tests/integration/test-emulator-savestate.py
+    depends_on: [EMU-002]
+
+  - id: EMU-004
+    title: "InfoNES audio integration"
+    agent: builder
+    source: patches/005-infones-y1-port.patch
+    test: tests/integration/test-emulator-run.py
+    depends_on: [EMU-002]
+
+  - id: SDL-001
+    title: "Enable Doom SDL port"
+    agent: builder
+    script: scripts/games/enable-sdl-ports.sh
+    test: tests/integration/test-emulator-run.py
+    depends_on: [PLUG-001]
+
+  - id: SDL-002
+    title: "Enable Quake SDL port"
+    agent: builder
+    script: scripts/games/enable-sdl-ports.sh
+    test: tests/integration/test-emulator-run.py
+    depends_on: [PLUG-001]
+
+  - id: SDL-003
+    title: "Enable Duke3D SDL port"
+    agent: builder
+    script: scripts/games/enable-sdl-ports.sh
+    test: tests/integration/test-emulator-run.py
+    depends_on: [PLUG-001]
+
+  - id: SDL-004
+    title: "Enable Wolf3D SDL port"
+    agent: builder
+    script: scripts/games/enable-sdl-ports.sh
+    test: tests/integration/test-emulator-run.py
+    depends_on: [PLUG-001]
+
+  - id: SDL-005
+    title: "Enable XWorld SDL port"
+    agent: builder
+    script: scripts/games/enable-sdl-ports.sh
+    test: tests/integration/test-emulator-run.py
+    depends_on: [PLUG-001]
+
+pipeline:
+  - step: build_all
+  - step: test_in_simulator
+  - step: flash_to_device
+  - step: test_infones_roms
+  - step: test_sdl_ports
+  - step: human_review

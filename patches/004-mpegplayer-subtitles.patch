@@ -1,0 +1,78 @@
+--- /dev/null
++++ b/apps/plugins/mpegplayer/srt-subtitles.c
+@@ -0,0 +1,72 @@
++/*
++ * SRT subtitle support for Rockbox MPEGPlayer
++ * Y1 enhancement — section 3.3 of automation masterplan
++ */
++
++#include "plugin.h"
++#include <string.h>
++
++#define SRT_MAX_LINES 1000
++#define SRT_MAX_LENGTH 256
++
++struct srt_entry {
++    uint32_t start_ms;
++    uint32_t end_ms;
++    char text[SRT_MAX_LENGTH];
++};
++
++static struct srt_entry srt_subs[SRT_MAX_LINES];
++static int srt_count = 0;
++
++static uint32_t parse_srt_time(const char *timestr)
++{
++    int h, m, s, ms;
++    sscanf(timestr, "%d:%d:%d,%d", &h, &m, &s, &ms);
++    return h * 3600000ULL + m * 60000ULL + s * 1000ULL + ms;
++}
++
++int srt_load(const struct plugin_api *rb, const char *video_path)
++{
++    char srt_path[MAX_PATH];
++    strncpy(srt_path, video_path, MAX_PATH);
++    char *dot = strrchr(srt_path, '.');
++    if (dot) strcpy(dot, ".srt");
++
++    int fd = rb->open(srt_path, O_RDONLY);
++    if (fd < 0) return -1;
++
++    /* TODO: full SRT entry parsing */
++    srt_count = 0;
++
++    rb->close(fd);
++    return srt_count;
++}
++
++void srt_render(const struct plugin_api *rb, uint32_t playback_ms)
++{
++    for (int i = 0; i < srt_count; i++) {
++        if (playback_ms >= srt_subs[i].start_ms &&
++            playback_ms <= srt_subs[i].end_ms) {
++            int y = LCD_HEIGHT - 30;
++            int w = rb->lcd_getstringsize(srt_subs[i].text, NULL);
++            int x = (LCD_WIDTH - w) / 2;
++            rb->lcd_putsxy(x, y, srt_subs[i].text);
++            break;
++        }
++    }
++}
+--- a/apps/plugins/mpegplayer/mpegplayer.c
++++ b/apps/plugins/mpegplayer/mpegplayer.c
+@@ -1,3 +1,6 @@
++/* TODO: integrate srt_load() and srt_render() into playback loop */
++
++
++
+ /*
+  * MPEGPlayer main source file
+  * (placeholder hunk — actual integration requires reading mpegplayer.c)
+@@ -10,3 +13,7 @@
+  *   srt_render(rb, current_playback_time_ms);
+  * }
+  */
++
++
++
++

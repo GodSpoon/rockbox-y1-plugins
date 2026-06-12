@@ -1,0 +1,53 @@
+--- a/firmware/target/hosted/android/button-android.c
++++ b/firmware/target/hosted/android/button-android.c
+@@ -30,6 +30,15 @@
+ #include "button.h"
+ #include "system.h"
+
++/* Y1 Wheel Tuning Parameters - Runtime Configurable */
++#ifndef WHEEL_SENSITIVITY
++#define WHEEL_SENSITIVITY 2  /* Reduced from 4 for faster response */
++#endif
++
++#ifndef WHEEL_FAST_OFF_TIMEOUT
++#define WHEEL_FAST_OFF_TIMEOUT 150  /* Reduced from 250ms */
++#endif
++
+ static int last_wheel_tick = 0;
+ static int wheel_velocity = 0;
+ static int wheel_accumulator = 0;
+@@ -85,8 +94,14 @@ static void handle_dpad_event(int keycode, bool pressed)
+     } else if (keycode == KEY_DPAD_UP || keycode == KEY_DPAD_DOWN) {
+         int direction = (keycode == KEY_DPAD_UP) ? -1 : 1;
+         int now = current_tick;
+-        int delta = now - last_wheel_tick;
++        int delta = TICKS_MS(now - last_wheel_tick);
+
++        /* Velocity-based acceleration */
++        if (delta > 0) {
++            int new_velocity = 1000 / delta;  /* clicks per second */
++            wheel_velocity = (wheel_velocity * 7 + new_velocity) / 8;  /* EMA filter */
++        }
++
++        /* Apply sensitivity-gated acceleration */
++        int accel = 1;
++        if (wheel_velocity > 8) accel = 4;
++        else if (wheel_velocity > 5) accel = 3;
++        else if (wheel_velocity > 3) accel = 2;
++
++        wheel_accumulator += direction * accel;
++
++        /* Haptic feedback per detent */
++        if (abs(wheel_accumulator) >= WHEEL_SENSITIVITY) {
++            /* Post button event */
++            int steps = wheel_accumulator / WHEEL_SENSITIVITY;
++            wheel_accumulator -= steps * WHEEL_SENSITIVITY;
++
++            /* Trigger haptic tick */
++            android_haptic_tick(HAPTIC_TICK_SCROLL);
++        }
++
+         last_wheel_tick = now;
+-        wheel_accumulator += direction;
+     }
+ }

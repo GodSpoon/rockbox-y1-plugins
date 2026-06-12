@@ -1,0 +1,184 @@
+## 8. UI/Theme Enhancement
+
+The Y1's 480×360 panel delivers 172,800 pixels — 2.25× the 76,800 of the 320×240 baseline most Rockbox themes target. Native 360p themes render at the panel's physical resolution; 240p themes are upscaled by Android's compositor, softening fine typography and dithered gradients [^8^]. This chapter covers the theme system's mechanics, CoverFlow enhancements, and real-time audio visualization, with code you can paste into `.rockbox/wps/` and reload immediately.
+
+### 8.1 Rockbox Theme System
+
+#### 8.1.1 WPS/SBS/FMS File Structure: Plain Text with `%` Tags
+
+Rockbox themes are not compiled binaries. They are plain text files interpreted at runtime by the skin engine, which makes iteration fast — edit a `.wps` file, reload the theme, and the change appears within seconds. A complete theme consists of four files living in distinct locations under `/sdcard/.rockbox/` [^5^]:
+
+| Component | File Extension | Location | Purpose |
+|-----------|---------------|----------|---------|
+| While Playing Screen | `.wps` | `.rockbox/wps/` | Playback screen layout |
+| Base Skin (Status Bar Skin) | `.sbs` | `.rockbox/wps/` | Menus, quicksettings, status bar |
+| FM Screen | `.fms` | `.rockbox/wps/` | FM radio player layout |
+| Theme Config | `.cfg` | `.rockbox/themes/` | Ties components together, sets colors, fonts, iconsets |
+
+The WPS file is the heart of the theme. It uses tags beginning with `%` to embed dynamic data, define viewports, and control layout. A **viewport** (`%V|x|y|w|h|font|fg|bg|`) creates a content sandbox — a rectangular region with its own font, foreground color, and background color. Everything rendered inside a viewport is clipped to its bounds, so overlapping viewports create layered effects without corruption.
+
+**Conditionals** use the syntax `%?tag<true|false>` where the pipe separates the branches. Nesting is supported up to a reasonable depth. **Sublines** alternate content on the same display line using semicolons (`;`) and `%tN` to specify display duration in seconds. Here is a foundational WPS that places album art at the upper-left, track metadata to its right, and a full-width progress bar at the bottom:
+
+```text
+%wd
+%Cl|10|10|140|140|
+%?C<%C>
+
+%V|165|10|305|40|1|FFFFFF|000000|
+%s%it
+
+%V|165|55|305|30|1|FFFFFF|000000|
+%s%ia
+
+%V|165|90|305|30|1|888888|000000|
+%id
+
+%V|10|340|460|8|1|FFFFFF|000000|
+%pb|0|0|460|8|
+
+%V|10|352|230|8|1|888888|000000|
+%pc
+
+%V|240|352|230|8|1|888888|000000|
+%pr
+```
+
+Here `%wd` disables the default status bar, giving full pixel control. `%Cl|10|10|140|140|` bounds the album art region; `%?C<%C>` renders it only when a cover image exists. The three text viewports at x=165 use `%s` for horizontal scrolling of long titles and artist names. The progress bar spans the full width at the bottom edge, with current time (`%pc`) and remaining time (`%pr`) below.
+
+The `%Cl` tag accepts five pipe-delimited fields: x-position, y-position, maximum width, maximum height, and an optional horizontal alignment. Album art must be stored as external files — `cover.jpg`, `folder.jpg`, or `%album%.jpg` — placed in the same directory as the audio file; Rockbox does not read embedded artwork from ID3 tags [^18^]. For the Y1 at 360p, a `cover.jpg` of 300×300 pixels scaled down by the skin engine produces crisp results without bloating storage.
+
+The `.cfg` file that registers this theme with Rockbox's selector menu is equally straightforward:
+
+```text
+wps: /.rockbox/wps/y1_modern.wps
+sbs: /.rockbox/wps/y1_modern.sbs
+font: /.rockbox/fonts/16-Cantarell.fnt
+foreground color: FFFFFF
+background color: 000000
+selector type: bar (gradient)
+line selector start color: 3366CC
+line selector end color: 2244AA
+statusbar: custom
+scrollbar: right
+```
+
+#### 8.1.2 The 360p Advantage: Sharper, Denser, More Capable
+
+Native 360p themes render at the panel's physical resolution; 240p themes are upscaled by Android's compositor, introducing softness that undermines fine typography.
+
+| Capability | 240p (320×240) | 360p (480×360) |
+|---|---|---|
+| Total pixels | 76,800 | 172,800 |
+| Album art display (max) | ~200×200 | ~300×300 |
+| Font readability at 16px | Acceptable | Crisp, fully legible |
+| Viewport count (practical) | 3–4 | 6–8 |
+| Theme availability | ~1000+ | Dozens (growing) |
+| Visual clarity | Upscaling blur on Y1 | Native sharpness |
+
+A 360p theme can fit six to eight viewports — album art, scrolling text, spectrum bars, progress, time, and status indicators — without the compromises forced at 240p. The community gallery at `themes.innioasis.app` hosts Y1-specific 360p ports, including AdwaitaPod — the most sophisticated Rockbox theme available, with custom quick settings and 43-language support [^25^]. The Y1 360p APK ships modified MacClassic light/dark themes as a working default [^8^].
+
+#### 8.1.3 Custom Fonts: From TTF to `.fnt`
+
+Rockbox does not load TrueType fonts directly. It uses a proprietary `.fnt` format generated by the `convttf` tool from the Rockbox source tree [^17^]. The conversion pipeline is simple:
+
+```sh
+# Build convttf from the Rockbox repository
+git clone git://git.rockbox.org/rockbox
+cd rockbox/tools
+make convttf   # requires freetype-devel and freetype2 packages
+
+# Convert a TTF at 16px with character spacing 1
+./convttf -p 16 -c 1 Cantarell-Regular.ttf
+# Produces: 16-Cantarell-Regular.fnt
+
+# Copy to device
+adb push 16-Cantarell-Regular.fnt /sdcard/.rockbox/fonts/
+```
+
+For the Y1's 360p display, 14–18px is the sweet spot for body text, 20–24px for titles. The `-c` flag controls inter-character spacing — `1` is a reliable default [^17^]. For bitmap font sources (BDF), use `convbdf` instead. Two typefaces stand out: **Cantarell** (GNOME's UI face, used by AdwaitaPod) for open geometric legibility, and **Inter** (from the rockpod Apple2026 branch) for tight metrics at small sizes [^17^]. Both support anti-aliased rendering on the Y1's 16-bit RGB565 display.
+
+### 8.2 PictureFlow & CoverFlow
+
+#### 8.2.1 Rockpod Fork Enhancement: Seven Slides and Theme-Aware Rendering
+
+PictureFlow in stock Rockbox is functional but austere: three visible slides, hardcoded black background, a 70-degree perspective tilt, and a two-second "Loading..." splash on startup [^3^]. The rockpod fork by nuxcodes rewrites the renderer from the ground up to match Apple's CoverFlow presentation — and the improvement is dramatic [^3^]:
+
+| Feature | Stock Rockbox | Rockpod Fork |
+|---|---|---|
+| Visible slides | 3 | 7 |
+| Projection | 70-degree perspective | Parallel projection, uniform tilt |
+| Theme integration | Hardcoded black | Theme-aware fade colors |
+| Status bar | None | Toggleable SBS overlay |
+| Transition speed | Fixed | Configurable in settings |
+| Text crossfade | Snap change | 500 ms smooth fade |
+| Slide cache | 64 slots | 100 slots |
+| Track list prefix | "1.03 - Track Name" | Clean title only |
+| Startup delay | 2 s "Loading..." | Eliminated (SSD mode) |
+
+Seven slides transform browsing from a sparse preview into a genuine cover wall. Parallel projection replaces the steep perspective tilt, keeping art readable at the carousel edges. The 500 ms text crossfade — a C-code interpolation, not a theme tag — dissolves artist and title between selections instead of snapping [^4^]. The rockpod fork also expands the slide cache to 100 slots and applies Bayer-ordered dithering for smoother gradients on the 16-bit display [^4^]. The UI-UX-Overhaul branch extends this with an Apple2026 UI layer and a lyrics-first WPS hotkey on short-press select [^29^].
+
+#### 8.2.2 Adapting to Y1: Top-Level Menu Integration
+
+In stock Rockbox, PictureFlow is buried under **Plugins > Demos**, an navigation path so deep most users never discover it [^3^]. Rockpod promotes it to a top-level menu entry, making it a first-class music browser alongside the file tree and database. For the Y1, the same promotion is achievable by modifying `apps/menus.c` to register PictureFlow as a main menu item rather than a plugin entry point. The relevant change is a single `MENUITEM_FUNCTION` addition:
+
+```c
+/* In apps/menus.c, within the main menu definition */
+MENUITEM_FUNCTION(pictureflow_item, 0, ID2P(LANG_PICTUREFLOW),
+                  pictureflow_run, NULL, NULL, Icon_NOICON);
+/* Add pictureflow_item to the main menu's make_menu() call */
+```
+
+The `pictureflow_run` function is already exported by `apps/plugins/pictureflow/pictureflow.c` [^1^]; promoting it requires only menu-system registration, no renderer changes. On the Y1, the scroll wheel browses albums left/right and the center button selects tracks — mirroring the iPod Classic scheme PictureFlow was built for. Optimizing the renderer for 480×360 means adjusting slide dimensions in `pictureflow.c`; the stock code computes sizes relative to screen width, so each slide renders larger while seven still fit across. Cache rebuilds — required after adding new art — run fast on the Y1's 1 GHz Cortex-A7, eliminating the startup delays that plague disk-based targets [^4^].
+
+#### 8.2.3 Album Art Integration: The `%Cl` Tag and Conditional Theming
+
+Album art on the WPS uses the `%Cl|x|y|w|h|` tag to declare a bounded region, followed by `%C` or a conditional `%?C<...>` to actually render the image [^18^]. The conditional form is essential for robust themes — it ensures the layout degrades gracefully when artwork is missing:
+
+```text
+%wd
+%?C<
+  # Album art present: art at left, text at right
+  %Cl|10|10|150|150|
+  %C
+  %V|175|10|295|40|1|FFFFFF|000000|
+  %s%it
+  %V|175|60|295|30|1|CCCCCC|000000|
+  %s%ia
+  %V|175|100|295|25|1|888888|000000|
+  %id
+|
+  # No album art: full-width text layout
+  %V|10|10|460|50|1|FFFFFF|000000|
+  %s%it
+  %V|10|70|460|35|1|CCCCCC|000000|
+  %s%ia
+  %V|10|115|460|30|1|888888|000000|
+  %id
+  %V|10|155|460|25|1|666666|000000|
+  %ig  # Genre as bonus line when no art
+>
+```
+
+This pattern — art-left/text-right when a cover exists, full-width text with an extra metadata line (genre, year, or bitrate) when it does not — is the foundation of virtually all professional Rockbox themes. The SprocketModern theme uses exactly this approach to maintain visual balance regardless of artwork availability [^19^].
+
+Dynamic color extraction — where accent colors are pulled from the dominant hue of the current album art — is a rockpod C-code feature, not achievable through WPS tags alone [^13^]. The algorithm analyzes the art bitmap at load time, computes dominant and accent colors, enforces contrast requirements, then applies the palette across all screens via global color variables. A 500 ms fade interpolates between palettes on track change [^12^]. Porting to the Y1 means extracting the color-analysis functions from the rockpod core and wiring them into the Y1 fork's theming engine.
+
+### 8.3 Spectrum Analyzer & Visualizations
+
+#### 8.3.1 rockbox-fft Plugin: Real-Time FFT on Audio Output
+
+The rockbox-fft plugin by BurntBrunch demonstrates that Rockbox plugins have full access to the audio DSP pipeline [^14^]. It taps the output buffer, performs a Fast Fourier Transform (FFT) to convert time-domain samples into frequency-domain bins, and renders the result as vertical bars across the screen. The plugin divides the spectrum into logarithmically spaced bands — more bands in the musically critical midrange, fewer at the extremes — and draws bars whose heights correspond to the energy in each band.
+
+The source lives at `apps/plugins/fft/`. The core rendering loop uses direct framebuffer writes through `lcd_bitmap()`, which gives the plugin full control over every pixel. On the Y1's 480×360 display, the FFT plugin can render 24–32 bands across the full width with each band 12–18 pixels wide — a dramatic improvement over the 12–16 bands that fit on 320×240 screens. The 16-bit color depth supports gradient fills from green (low energy) through yellow to red (peak), producing a spectrum display that looks genuinely modern.
+
+#### 8.3.2 Full Framebuffer Access: The Doom Precedent
+
+Rockbox plugins are not sandboxed to WPS viewport rendering. The Doom and Quake ports prove that any visualization algorithm is possible via direct `lcd_bitmap()` calls against the 480×360×16-bit RGB565 framebuffer. This is the escape hatch for graphics that exceed what theme tags can express: a plugin launched from the WPS via a hotkey takes over the screen, renders via `lcd_bitmap()` and `lcd_update_rect()`, reads raw PCM data through `rb->pcm_get_peek()`, and returns to the WPS on button press. The `rb->pcm_get_peek()` function gives real-time access to the audio buffer without low-level DSP hacking.
+
+#### 8.3.3 Visual Equalizer Display: Rendering the EQ Curve
+
+Rockbox ships a 10-band fully parametric equalizer with independent gain controls from -12 dB to +12 dB per band [^22^]. While the built-in graphic EQ screen displays the current curve as a settings interface, overlaying that curve onto the WPS creates a compelling visual tie between the audio processing and the playback display.
+
+The EQ frequencies are fixed at 60 Hz, 200 Hz, 400 Hz, 1 kHz, 3 kHz, 6 kHz, 12 kHz, 14 kHz, 16 kHz, and 20 kHz. Rendering the curve on the WPS requires a plugin approach; the global settings structure exposes `eq_band0_gain` through `eq_band9_gain` as signed integers. A practical plugin reads these ten values and draws a bar chart where each bar's height represents the gain at that frequency — green for negative gain, white for neutral, red for positive boost.
+
+A more capable approach extends the rockbox-fft plugin: multiply each frequency bin by the corresponding EQ gain before rendering the bar height. This produces a "post-EQ" spectrum that visually demonstrates what the equalizer is doing. The modification is roughly 50 lines of C in the plugin's rendering loop that reads the gain values and applies them as scaling factors [^22^]. The Y1's 1 GHz Cortex-A7 has the headroom to run multi-band FFT, color gradient fills, and animated transitions simultaneously — something 80 MHz native targets cannot manage without dropping frames.
